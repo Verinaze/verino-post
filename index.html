@@ -6,363 +6,82 @@
 <title>Verino — Post Soir</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap');
-
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #0e0e0e;
-    --surface: #1a1a1a;
-    --surface2: #222;
-    --border: #2e2e2e;
-    --accent: #c8f04d;
-    --accent-dim: rgba(200,240,77,0.12);
-    --text: #f0f0f0;
-    --muted: #888;
-    --danger: #ff5c5c;
-    --success: #4dcc8f;
+    --bg: #0e0e0e; --surface: #1a1a1a; --surface2: #222; --border: #2e2e2e;
+    --accent: #c8f04d; --accent-dim: rgba(200,240,77,0.12);
+    --text: #f0f0f0; --muted: #888; --danger: #ff5c5c; --success: #4dcc8f;
   }
-
-  body {
-    font-family: 'Syne', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 0 0 60px;
-  }
-
-  header {
-    padding: 20px 20px 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
+  body { font-family: 'Syne', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; max-width: 420px; margin: 0 auto; padding: 0 0 60px; }
+  header { padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between; }
   .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
   .logo span { color: var(--accent); }
-
-  .settings-btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 16px;
-    cursor: pointer;
-  }
-
+  .settings-btn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 7px 10px; font-size: 16px; cursor: pointer; }
   .step { display: none; padding: 20px; }
   .step.active { display: block; }
-
-  .step-indicator {
-    display: flex;
-    gap: 6px;
-    padding: 16px 20px 0;
-  }
-  .step-dot {
-    height: 3px;
-    flex: 1;
-    background: var(--border);
-    border-radius: 2px;
-    transition: background 0.3s;
-  }
+  .step-indicator { display: flex; gap: 6px; padding: 16px 20px 0; }
+  .step-dot { height: 3px; flex: 1; background: var(--border); border-radius: 2px; transition: background 0.3s; }
   .step-dot.active { background: var(--accent); }
   .step-dot.done { background: #555; }
-
-  h2 {
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    letter-spacing: -0.03em;
-  }
-
-  .subtitle {
-    font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 20px;
-    font-family: 'DM Mono', monospace;
-  }
-
-  .tonight-card {
-    background: var(--accent-dim);
-    border: 1px solid rgba(200,240,77,0.25);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.03em; }
+  .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 20px; font-family: 'DM Mono', monospace; }
+  .tonight-card { background: var(--accent-dim); border: 1px solid rgba(200,240,77,0.25); border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
   .tonight-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
   .tonight-text { font-size: 14px; }
   .tonight-text strong { color: var(--accent); }
   .tonight-text small { display: block; font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
-
-  .label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    margin-bottom: 8px;
-    font-family: 'DM Mono', monospace;
-  }
-
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; font-family: 'DM Mono', monospace; }
   .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-  .pill {
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    cursor: pointer;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    background: var(--surface);
-    transition: all 0.15s;
-    font-family: 'Syne', sans-serif;
-  }
-  .pill.active {
-    background: var(--accent-dim);
-    color: var(--accent);
-    border-color: rgba(200,240,77,0.4);
-  }
-
-  input[type="text"], textarea {
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 14px;
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  input[type="text"]:focus, textarea:focus { border-color: rgba(200,240,77,0.4); }
+  .pill { padding: 7px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: var(--surface); transition: all 0.15s; font-family: 'Syne', sans-serif; }
+  .pill.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(200,240,77,0.4); }
+  input[type="text"], input[type="password"], textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 14px; color: var(--text); font-family: 'Syne', sans-serif; outline: none; transition: border-color 0.2s; }
+  input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-color: rgba(200,240,77,0.4); }
   textarea { resize: none; line-height: 1.6; }
-
-  .btn {
-    width: 100%;
-    padding: 15px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: 'Syne', sans-serif;
-    cursor: pointer;
-    border: none;
-    margin-top: 16px;
-    transition: all 0.15s;
-    letter-spacing: -0.01em;
-  }
+  .btn { width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 600; font-family: 'Syne', sans-serif; cursor: pointer; border: none; margin-top: 16px; transition: all 0.15s; letter-spacing: -0.01em; }
   .btn-primary { background: var(--accent); color: #0e0e0e; }
   .btn-primary:hover { background: #d4f55a; }
   .btn-primary:active { transform: scale(0.98); }
   .btn-primary:disabled { opacity: 0.3; cursor: default; transform: none; }
-  .btn-ghost {
-    background: var(--surface);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    margin-top: 10px;
-  }
-
-  .back-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-size: 13px;
-    cursor: pointer;
-    padding: 0;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-family: 'Syne', sans-serif;
-  }
+  .btn-ghost { background: var(--surface); color: var(--muted); border: 1px solid var(--border); margin-top: 10px; }
+  .back-btn { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 6px; font-family: 'Syne', sans-serif; }
   .back-btn:hover { color: var(--text); }
-
-  .upload-zone {
-    border: 1.5px dashed var(--border);
-    border-radius: 14px;
-    padding: 32px 16px;
-    text-align: center;
-    cursor: pointer;
-    color: var(--muted);
-    font-size: 14px;
-    margin-bottom: 16px;
-    transition: all 0.2s;
-  }
+  .upload-zone { border: 1.5px dashed var(--border); border-radius: 14px; padding: 32px 16px; text-align: center; cursor: pointer; color: var(--muted); font-size: 14px; margin-bottom: 16px; transition: all 0.2s; }
   .upload-zone:hover { border-color: rgba(200,240,77,0.4); color: var(--accent); }
   .upload-icon { font-size: 32px; margin-bottom: 8px; }
   .upload-zone small { display: block; font-size: 12px; margin-top: 4px; font-family: 'DM Mono', monospace; }
-
   .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
-  .photo-item {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: border-color 0.15s;
-    background: var(--surface);
-  }
+  .photo-item { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s; background: var(--surface); }
   .photo-item.selected { border-color: var(--accent); }
   .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .photo-badge {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #0e0e0e;
-    font-size: 11px;
-    font-weight: 700;
-    display: none;
-    align-items: center;
-    justify-content: center;
-  }
+  .photo-badge { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #0e0e0e; font-size: 11px; font-weight: 700; display: none; align-items: center; justify-content: center; }
   .photo-item.selected .photo-badge { display: flex; }
-
-  .info-row {
-    font-size: 12px;
-    color: var(--muted);
-    font-family: 'DM Mono', monospace;
-    margin-bottom: 12px;
-  }
-
+  .info-row { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 12px; }
   .thumb-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 14px; }
   .thumb { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; }
-
-  .char-count {
-    font-size: 11px;
-    color: var(--muted);
-    text-align: right;
-    margin-top: 4px;
-    font-family: 'DM Mono', monospace;
-  }
-
-  .channels-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 14px;
-    margin-bottom: 4px;
-  }
-  .channel-chip {
-    flex: 1;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    font-family: 'DM Mono', monospace;
-    cursor: pointer;
-    transition: all 0.15s;
-    user-select: none;
-  }
-  .channel-chip.active {
-    border-color: rgba(200,240,77,0.4);
-    color: var(--accent);
-    background: var(--accent-dim);
-  }
+  .char-count { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; font-family: 'DM Mono', monospace; }
+  .channels-row { display: flex; gap: 8px; margin-top: 14px; margin-bottom: 4px; }
+  .channel-chip { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .channel-chip.active { border-color: rgba(200,240,77,0.4); color: var(--accent); background: var(--accent-dim); }
   .channel-chip .icon { font-size: 18px; display: block; margin-bottom: 4px; }
-
   .success-screen { text-align: center; padding: 40px 20px; }
   .success-icon { font-size: 56px; margin-bottom: 16px; }
   .success-screen h2 { margin-bottom: 8px; }
   .success-screen p { font-size: 14px; color: var(--muted); margin-bottom: 24px; font-family: 'DM Mono', monospace; }
-
-  .progress-bar {
-    background: var(--surface);
-    border-radius: 4px;
-    height: 4px;
-    overflow: hidden;
-    margin: 16px 0;
-  }
-  .progress-fill {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 4px;
-    width: 0%;
-    transition: width 0.3s;
-  }
-
-  .status-msg {
-    font-size: 13px;
-    color: var(--muted);
-    font-family: 'DM Mono', monospace;
-    text-align: center;
-    min-height: 20px;
-    margin-top: 8px;
-  }
-
-  .error-msg {
-    background: rgba(255,92,92,0.1);
-    border: 1px solid rgba(255,92,92,0.3);
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-size: 13px;
-    color: var(--danger);
-    margin-top: 12px;
-    font-family: 'DM Mono', monospace;
-    display: none;
-  }
-
-  /* Settings panel */
-  .settings-panel {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: var(--bg);
-    z-index: 100;
-    padding: 20px;
-    overflow-y: auto;
-    max-width: 420px;
-    margin: 0 auto;
-  }
+  .progress-bar { background: var(--surface); border-radius: 4px; height: 4px; overflow: hidden; margin: 16px 0; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; width: 0%; transition: width 0.3s; }
+  .status-msg { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; text-align: center; min-height: 20px; margin-top: 8px; }
+  .error-msg { background: rgba(255,92,92,0.1); border: 1px solid rgba(255,92,92,0.3); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--danger); margin-top: 12px; font-family: 'DM Mono', monospace; display: none; }
+  .settings-panel { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 100; padding: 20px; overflow-y: auto; max-width: 420px; margin: 0 auto; }
   .settings-panel.open { display: block; }
-  .settings-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 28px;
-  }
+  .settings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
   .settings-header h2 { margin: 0; }
-  .close-btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    border-radius: 8px;
-    padding: 7px 12px;
-    cursor: pointer;
-    font-size: 18px;
-  }
+  .close-btn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 18px; }
   .settings-field { margin-bottom: 20px; }
-  .settings-save {
-    background: var(--accent);
-    color: #0e0e0e;
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    width: 100%;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: 'Syne', sans-serif;
-    cursor: pointer;
-    margin-top: 8px;
-  }
-  .key-status {
-    font-size: 12px;
-    font-family: 'DM Mono', monospace;
-    margin-top: 6px;
-    padding: 6px 10px;
-    border-radius: 6px;
-  }
+  .settings-save { background: var(--accent); color: #0e0e0e; border: none; border-radius: 12px; padding: 14px; width: 100%; font-size: 15px; font-weight: 600; font-family: 'Syne', sans-serif; cursor: pointer; margin-top: 8px; }
+  .key-status { font-size: 12px; font-family: 'DM Mono', monospace; margin-top: 6px; padding: 6px 10px; border-radius: 6px; }
   .key-status.ok { color: var(--success); background: rgba(77,204,143,0.1); }
   .key-status.missing { color: var(--danger); background: rgba(255,92,92,0.1); }
+  .hint-box { background: rgba(200,240,77,0.06); border: 1px solid rgba(200,240,77,0.15); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -382,7 +101,6 @@
 <div class="step active" id="step1">
   <h2>Bonsoir 👋</h2>
   <p class="subtitle">Quelle ville ce soir ?</p>
-
   <div class="tonight-card" id="tonight-card" style="display:none">
     <div class="tonight-dot"></div>
     <div class="tonight-text">
@@ -390,14 +108,11 @@
       <small id="tonight-venue">—</small>
     </div>
   </div>
-
   <div class="label">Ville du soir</div>
   <div class="pill-row" id="city-pills"></div>
-
   <div class="label" style="margin-top:8px">Autre ville</div>
   <input type="text" id="custom-city" placeholder="ex: Marseille" style="margin-bottom:0" />
-
-  <button class="btn btn-primary" id="btn1" onclick="goStep(2)">Choisir les photos →</button>
+  <button class="btn btn-primary" onclick="goStep(2)">Choisir les photos →</button>
 </div>
 
 <!-- STEP 2 : Photos -->
@@ -405,18 +120,15 @@
   <button class="back-btn" onclick="goStep(1)">← Retour</button>
   <h2>Photos</h2>
   <p class="subtitle">Sélectionne dans l'ordre du carrousel</p>
-
   <div class="upload-zone" onclick="document.getElementById('file-input').click()">
     <div class="upload-icon">📷</div>
     Appuie pour ajouter des photos
     <small>Depuis l'app Photos ou tes messages</small>
   </div>
   <input type="file" id="file-input" multiple accept="image/*" style="display:none" onchange="addPhotos(this.files)">
-
   <div class="label" id="grid-label" style="display:none">Sélectionne (dans l'ordre)</div>
   <div class="photo-grid" id="photo-grid"></div>
   <div class="info-row" id="selection-info"></div>
-
   <button class="btn btn-primary" id="btn2" onclick="goStep(3)" disabled>Voir la légende →</button>
 </div>
 
@@ -425,13 +137,10 @@
   <button class="back-btn" onclick="goStep(2)">← Retour</button>
   <h2>Légende</h2>
   <p class="subtitle">Modifie librement avant de publier</p>
-
   <div class="thumb-row" id="preview-thumbs"></div>
-
   <div class="label">Texte</div>
   <textarea id="caption" rows="9" oninput="updateChar()"></textarea>
   <div class="char-count" id="char-count">0 / 2200</div>
-
   <div class="label" style="margin-top:16px">Publier sur</div>
   <div class="channels-row">
     <div class="channel-chip active" id="chip-ig" onclick="toggleChannel('ig')">
@@ -444,13 +153,11 @@
       <span class="icon">🎵</span>TikTok
     </div>
   </div>
-
   <div class="progress-bar" id="progress-bar" style="display:none">
     <div class="progress-fill" id="progress-fill"></div>
   </div>
   <div class="status-msg" id="status-msg"></div>
   <div class="error-msg" id="error-msg"></div>
-
   <button class="btn btn-primary" id="btn3" onclick="startPublish()">Publier le carrousel 🚀</button>
 </div>
 
@@ -464,67 +171,62 @@
   </div>
 </div>
 
-<!-- Settings panel -->
+<!-- Settings -->
 <div class="settings-panel" id="settings-panel">
   <div class="settings-header">
     <h2>Réglages</h2>
     <button class="close-btn" onclick="closeSettings()">✕</button>
   </div>
-
   <div class="settings-field">
     <div class="label">Clé API Buffer</div>
     <input type="password" id="s-buffer" placeholder="Colle ta clé Buffer ici" />
     <div class="key-status" id="status-buffer"></div>
   </div>
-
-  <div class="settings-field">
-    <div class="label">Token Dropbox</div>
-    <input type="password" id="s-dropbox" placeholder="Colle ton token Dropbox ici" />
-    <div class="key-status" id="status-dropbox"></div>
+  <div class="hint-box">
+    💡 Les clés sont sauvegardées uniquement sur ton téléphone, elles ne transitent jamais par un serveur.
   </div>
-
   <button class="settings-save" onclick="saveSettings()">Sauvegarder</button>
   <button class="btn btn-ghost" onclick="closeSettings()">Annuler</button>
 </div>
 
 <script>
-// ─── CONFIG ───────────────────────────────────────────────────
-const BUFFER_IG_CHANNEL  = '6a243cb2c687a22dd469999a';
-const BUFFER_FB_CHANNEL  = '6a243ce2c687a22dd4699a43';
-const BUFFER_TT_CHANNEL  = '6a243da6c687a22dd4699d0d';
+const BUFFER_IG = '6a243cb2c687a22dd469999a';
+const BUFFER_FB = '6a243ce2c687a22dd4699a43';
+const BUFFER_TT = '6a243da6c687a22dd4699d0d';
+const IMGUR_CLIENT_ID = 'a48f2cc5e0b37c2'; // anonymous uploads, public key
 
 const DATES = [
-  { date:'2026-06-05', city:'Annecy',           venue:'Arcadium' },
-  { date:'2026-06-06', city:'Annecy',           venue:'Arcadium' },
-  { date:'2026-06-12', city:'Nantes',           venue:'Cité des Congrès' },
-  { date:'2026-06-18', city:'Niort',            venue:"L'Acclameur" },
-  { date:'2026-06-19', city:'Bordeaux',         venue:'Théâtre Femina' },
-  { date:'2026-06-20', city:'Bordeaux',         venue:'Théâtre Femina' },
-  { date:'2026-10-02', city:'Irissarry',        venue:"Festival Show'lidarité" },
-  { date:'2026-10-08', city:'Liège',            venue:'Forum' },
-  { date:'2026-10-09', city:'Arras',            venue:"Casino d'Arras" },
-  { date:'2026-10-10', city:'Rueil-Malmaison',  venue:'Théâtre André Malraux' },
-  { date:'2026-10-16', city:'Béthune',          venue:'Théâtre Municipal' },
-  { date:'2026-10-17', city:'Le Touquet',       venue:'Auditorium Maurice Ravel' },
-  { date:'2026-10-22', city:'Mennecy',          venue:'Espace Jean-Jacques Robert' },
-  { date:'2026-10-23', city:'La Baule',         venue:'Palais des Congrès' },
-  { date:'2026-11-06', city:'Saint-Brieuc',     venue:'Parc des Expos' },
-  { date:'2026-11-12', city:'Troyes',           venue:'Théâtre de Champagne' },
-  { date:'2026-11-13', city:'Thionville',       venue:'Théâtre de Thionville' },
-  { date:'2026-11-19', city:'Perpignan',        venue:'Palais des Congrès' },
-  { date:'2026-11-20', city:'Muret',            venue:'Salle Horizon Pyrénées' },
-  { date:'2026-11-21', city:'Muret',            venue:'Salle Horizon Pyrénées' },
-  { date:'2026-11-24', city:'Hésingue',         venue:'La Comète' },
-  { date:'2026-11-27', city:'Colmar',           venue:'Parc des Expositions' },
-  { date:'2026-11-28', city:'Strasbourg',       venue:'Palais des Congrès' },
-  { date:'2026-12-03', city:'Aulnay-sous-Bois', venue:'Théâtre Jacques Prévert' },
-  { date:'2026-12-04', city:'Caen',             venue:'Zénith' },
-  { date:'2026-12-10', city:'Le Mans',          venue:'Le Forum' },
-  { date:'2026-12-11', city:'Laval',            venue:'Espace Mayenne' },
-  { date:'2026-12-17', city:'Rodez',            venue:'Amphithéâtre' },
-  { date:'2026-12-18', city:'Montpellier',      venue:'Corum' },
-  { date:'2027-02-26', city:'Paris',            venue:'Grand Rex' },
-  { date:'2027-02-27', city:'Paris',            venue:'Grand Rex' },
+  {date:'2026-06-05',city:'Annecy',venue:'Arcadium'},
+  {date:'2026-06-06',city:'Annecy',venue:'Arcadium'},
+  {date:'2026-06-12',city:'Nantes',venue:'Cité des Congrès'},
+  {date:'2026-06-18',city:'Niort',venue:"L'Acclameur"},
+  {date:'2026-06-19',city:'Bordeaux',venue:'Théâtre Femina'},
+  {date:'2026-06-20',city:'Bordeaux',venue:'Théâtre Femina'},
+  {date:'2026-10-02',city:'Irissarry',venue:"Festival Show'lidarité"},
+  {date:'2026-10-08',city:'Liège',venue:'Forum'},
+  {date:'2026-10-09',city:'Arras',venue:"Casino d'Arras"},
+  {date:'2026-10-10',city:'Rueil-Malmaison',venue:'Théâtre André Malraux'},
+  {date:'2026-10-16',city:'Béthune',venue:'Théâtre Municipal'},
+  {date:'2026-10-17',city:'Le Touquet',venue:'Auditorium Maurice Ravel'},
+  {date:'2026-10-22',city:'Mennecy',venue:'Espace Jean-Jacques Robert'},
+  {date:'2026-10-23',city:'La Baule',venue:'Palais des Congrès'},
+  {date:'2026-11-06',city:'Saint-Brieuc',venue:'Parc des Expos'},
+  {date:'2026-11-12',city:'Troyes',venue:'Théâtre de Champagne'},
+  {date:'2026-11-13',city:'Thionville',venue:'Théâtre de Thionville'},
+  {date:'2026-11-19',city:'Perpignan',venue:'Palais des Congrès'},
+  {date:'2026-11-20',city:'Muret',venue:'Salle Horizon Pyrénées'},
+  {date:'2026-11-21',city:'Muret',venue:'Salle Horizon Pyrénées'},
+  {date:'2026-11-24',city:'Hésingue',venue:'La Comète'},
+  {date:'2026-11-27',city:'Colmar',venue:'Parc des Expositions'},
+  {date:'2026-11-28',city:'Strasbourg',venue:'Palais des Congrès'},
+  {date:'2026-12-03',city:'Aulnay-sous-Bois',venue:'Théâtre Jacques Prévert'},
+  {date:'2026-12-04',city:'Caen',venue:'Zénith'},
+  {date:'2026-12-10',city:'Le Mans',venue:'Le Forum'},
+  {date:'2026-12-11',city:'Laval',venue:'Espace Mayenne'},
+  {date:'2026-12-17',city:'Rodez',venue:'Amphithéâtre'},
+  {date:'2026-12-18',city:'Montpellier',venue:'Corum'},
+  {date:'2027-02-26',city:'Paris',venue:'Grand Rex'},
+  {date:'2027-02-27',city:'Paris',venue:'Grand Rex'},
 ];
 
 const CAPTION_TPL = `[VILLE] 🥵 [JOUR]/[MOIS]
@@ -535,44 +237,33 @@ Avec la tchim des confrangins.
 Admin : @viallelaurent
 🎥 : @matiscatel`;
 
-// ─── STATE ────────────────────────────────────────────────────
 let selectedCity = '';
-let photos = [];          // { file, url }
-let selectedPhotos = [];  // indexes into photos[]
-let channels = { ig: true, fb: true, tt: false };
+let photos = [];
+let selectedPhotos = [];
+let channels = {ig:true, fb:true, tt:false};
 
-// ─── INIT ─────────────────────────────────────────────────────
-function todayStr() {
-  return new Date().toISOString().slice(0, 10);
-}
-
+function todayStr() { return new Date().toISOString().slice(0,10); }
 function buildCaption(city) {
   const d = new Date();
-  return CAPTION_TPL
-    .replace('[VILLE]', city)
-    .replace('[JOUR]', d.getDate())
-    .replace('[MOIS]', d.getMonth() + 1);
+  return CAPTION_TPL.replace('[VILLE]',city).replace('[JOUR]',d.getDate()).replace('[MOIS]',d.getMonth()+1);
 }
 
 function initDates() {
   const today = todayStr();
   const todayShows = DATES.filter(d => d.date === today);
-  const upcoming   = DATES.filter(d => d.date >= today).slice(0, 4);
-  const pillRow    = document.getElementById('city-pills');
-  const card       = document.getElementById('tonight-card');
-  pillRow.innerHTML = '';
-  selectedCity = '';
-
+  const upcoming = DATES.filter(d => d.date >= today).slice(0,4);
+  const pillRow = document.getElementById('city-pills');
+  const card = document.getElementById('tonight-card');
+  pillRow.innerHTML = ''; selectedCity = '';
   if (todayShows.length) {
     card.style.display = 'flex';
     document.getElementById('tonight-city').textContent = todayShows[0].city;
     document.getElementById('tonight-venue').textContent = todayShows[0].venue;
-    todayShows.forEach((d, i) => addPill(d.city, i === 0));
+    todayShows.forEach((d,i) => addPill(d.city, i===0));
   } else {
     card.style.display = 'none';
-    upcoming.forEach((d, i) => addPill(d.city, i === 0));
+    upcoming.forEach((d,i) => addPill(d.city, i===0));
   }
-
   document.getElementById('custom-city').addEventListener('input', function() {
     if (this.value.trim()) {
       document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
@@ -596,33 +287,29 @@ function addPill(city, autoSelect) {
   row.appendChild(p);
 }
 
-// ─── STEPS ────────────────────────────────────────────────────
 function goStep(n) {
-  if (n === 2) {
+  if (n===2) {
     const city = document.getElementById('custom-city').value.trim() || selectedCity;
     if (!city) { alert('Choisis une ville !'); return; }
     selectedCity = city;
   }
-  if (n === 3) {
+  if (n===3) {
     document.getElementById('caption').value = buildCaption(selectedCity);
-    updateChar();
-    buildPreviews();
+    updateChar(); buildPreviews();
     document.getElementById('error-msg').style.display = 'none';
     document.getElementById('progress-bar').style.display = 'none';
     document.getElementById('status-msg').textContent = '';
+    document.getElementById('btn3').disabled = false;
   }
-  document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === n - 1));
-  ['dot1','dot2','dot3'].forEach((id, i) => {
+  document.querySelectorAll('.step').forEach((s,i) => s.classList.toggle('active', i===n-1));
+  ['dot1','dot2','dot3'].forEach((id,i) => {
     const el = document.getElementById(id);
-    el.className = 'step-dot' + (i === n-1 ? ' active' : i < n-1 ? ' done' : '');
+    el.className = 'step-dot'+(i===n-1?' active':i<n-1?' done':'');
   });
 }
 
-// ─── PHOTOS ───────────────────────────────────────────────────
 function addPhotos(files) {
-  Array.from(files).forEach(f => {
-    photos.push({ file: f, url: URL.createObjectURL(f) });
-  });
+  Array.from(files).forEach(f => photos.push({file:f, url:URL.createObjectURL(f)}));
   renderGrid();
 }
 
@@ -630,11 +317,11 @@ function renderGrid() {
   const grid = document.getElementById('photo-grid');
   document.getElementById('grid-label').style.display = photos.length ? 'block' : 'none';
   grid.innerHTML = '';
-  photos.forEach((p, i) => {
+  photos.forEach((p,i) => {
     const item = document.createElement('div');
-    item.className = 'photo-item' + (selectedPhotos.includes(i) ? ' selected' : '');
-    const order = selectedPhotos.indexOf(i) + 1;
-    item.innerHTML = `<img src="${p.url}" alt="photo ${i+1}"><div class="photo-badge">${order || ''}</div>`;
+    item.className = 'photo-item'+(selectedPhotos.includes(i)?' selected':'');
+    const order = selectedPhotos.indexOf(i)+1;
+    item.innerHTML = `<img src="${p.url}" alt="photo ${i+1}"><div class="photo-badge">${order||''}</div>`;
     item.onclick = () => togglePhoto(i);
     grid.appendChild(item);
   });
@@ -643,17 +330,15 @@ function renderGrid() {
 
 function togglePhoto(i) {
   const idx = selectedPhotos.indexOf(i);
-  if (idx === -1) { if (selectedPhotos.length < 10) selectedPhotos.push(i); }
-  else selectedPhotos.splice(idx, 1);
+  if (idx===-1) { if (selectedPhotos.length<10) selectedPhotos.push(i); }
+  else selectedPhotos.splice(idx,1);
   renderGrid();
 }
 
 function updateSelectionInfo() {
   const n = selectedPhotos.length;
-  const info = document.getElementById('selection-info');
-  const btn  = document.getElementById('btn2');
-  info.textContent = n ? `${n} photo${n>1?'s':''} sélectionnée${n>1?'s':''}  (max 10)` : '';
-  btn.disabled = n === 0;
+  document.getElementById('selection-info').textContent = n ? `${n} photo${n>1?'s':''} sélectionnée${n>1?'s':''} (max 10)` : '';
+  document.getElementById('btn2').disabled = n===0;
 }
 
 function buildPreviews() {
@@ -661,68 +346,57 @@ function buildPreviews() {
   row.innerHTML = '';
   selectedPhotos.forEach(i => {
     const img = document.createElement('img');
-    img.src = photos[i].url;
-    img.className = 'thumb';
+    img.src = photos[i].url; img.className = 'thumb';
     row.appendChild(img);
   });
 }
 
 function updateChar() {
-  const v = document.getElementById('caption').value.length;
-  document.getElementById('char-count').textContent = v + ' / 2200';
+  document.getElementById('char-count').textContent = document.getElementById('caption').value.length+' / 2200';
 }
 
-// ─── CHANNELS ─────────────────────────────────────────────────
 function toggleChannel(id) {
   channels[id] = !channels[id];
-  document.getElementById('chip-' + id).classList.toggle('active', channels[id]);
+  document.getElementById('chip-'+id).classList.toggle('active', channels[id]);
 }
 
-// ─── SETTINGS ─────────────────────────────────────────────────
 function openSettings() {
-  document.getElementById('s-buffer').value  = localStorage.getItem('buffer_key')  || '';
-  document.getElementById('s-dropbox').value = localStorage.getItem('dropbox_token') || '';
+  document.getElementById('s-buffer').value = localStorage.getItem('buffer_key')||'';
   updateKeyStatus();
   document.getElementById('settings-panel').classList.add('open');
 }
-
-function closeSettings() {
-  document.getElementById('settings-panel').classList.remove('open');
-}
-
+function closeSettings() { document.getElementById('settings-panel').classList.remove('open'); }
 function saveSettings() {
   const buf = document.getElementById('s-buffer').value.trim();
-  const dbx = document.getElementById('s-dropbox').value.trim();
   if (buf) localStorage.setItem('buffer_key', buf);
-  if (dbx) localStorage.setItem('dropbox_token', dbx);
   updateKeyStatus();
-  setTimeout(closeSettings, 600);
+  setTimeout(closeSettings, 400);
 }
-
 function updateKeyStatus() {
   const buf = localStorage.getItem('buffer_key');
-  const dbx = localStorage.getItem('dropbox_token');
   const sb = document.getElementById('status-buffer');
-  const sd = document.getElementById('status-dropbox');
-  sb.className = 'key-status ' + (buf ? 'ok' : 'missing');
+  sb.className = 'key-status '+(buf?'ok':'missing');
   sb.textContent = buf ? '✓ Clé enregistrée' : '✗ Clé manquante';
-  sd.className = 'key-status ' + (dbx ? 'ok' : 'missing');
-  sd.textContent = dbx ? '✓ Token enregistré' : '✗ Token manquant';
 }
 
-// ─── PUBLISH ──────────────────────────────────────────────────
-async function startPublish() {
-  const bufferKey   = localStorage.getItem('buffer_key');
-  const dropboxToken = localStorage.getItem('dropbox_token');
+// Upload image to Imgur (anonymous, no account needed)
+async function uploadToImgur(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  const resp = await fetch('https://api.imgur.com/3/image', {
+    method: 'POST',
+    headers: { 'Authorization': `Client-ID ${IMGUR_CLIENT_ID}` },
+    body: formData
+  });
+  const data = await resp.json();
+  if (!data.success) throw new Error('Erreur upload image: ' + (data.data?.error || 'inconnue'));
+  return data.data.link;
+}
 
-  if (!bufferKey || !dropboxToken) {
-    showError('Clés manquantes — ouvre les réglages ⚙ pour les saisir.');
-    return;
-  }
-  if (!Object.values(channels).some(v => v)) {
-    showError('Sélectionne au moins un réseau social.');
-    return;
-  }
+async function startPublish() {
+  const bufferKey = localStorage.getItem('buffer_key');
+  if (!bufferKey) { showError('Clé Buffer manquante — ouvre les réglages ⚙'); return; }
+  if (!Object.values(channels).some(v=>v)) { showError('Sélectionne au moins un réseau.'); return; }
 
   const btn = document.getElementById('btn3');
   btn.disabled = true;
@@ -730,84 +404,36 @@ async function startPublish() {
 
   try {
     const caption = document.getElementById('caption').value;
-    const today   = todayStr();
-    const folder  = `/spectacles/${today}-${selectedCity.toLowerCase().replace(/[^a-z0-9]/gi, '-')}`;
-
-    // 1. Upload photos to Dropbox
     const publicUrls = [];
-    for (let i = 0; i < selectedPhotos.length; i++) {
-      const idx  = selectedPhotos[i];
-      const file = photos[idx].file;
-      const pct  = Math.round((i / selectedPhotos.length) * 60);
+
+    // Upload each photo to Imgur
+    for (let i=0; i<selectedPhotos.length; i++) {
+      const idx = selectedPhotos[i];
+      const pct = Math.round((i/selectedPhotos.length)*65);
       showProgress(pct, `Upload photo ${i+1}/${selectedPhotos.length}...`);
-
-      const dropboxPath = `${folder}/photo-${String(i+1).padStart(2,'0')}.jpg`;
-      const uploadResp  = await fetch('https://content.dropboxapi.com/2/files/upload', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${dropboxToken}`,
-          'Dropbox-API-Arg': JSON.stringify({
-            path: dropboxPath,
-            mode: 'overwrite',
-            autorename: false
-          }),
-          'Content-Type': 'application/octet-stream'
-        },
-        body: file
-      });
-      if (!uploadResp.ok) throw new Error(`Erreur upload Dropbox (${uploadResp.status})`);
-
-      // Create shared link
-      const linkResp = await fetch('https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${dropboxToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ path: dropboxPath, settings: { requested_visibility: 'public' } })
-      });
-      const linkData = await linkResp.json();
-      const sharedUrl = (linkData.url || linkData.error_summary || '').replace('dl=0','dl=1');
-      if (!sharedUrl.startsWith('https')) throw new Error('Impossible de créer le lien Dropbox');
-      publicUrls.push(sharedUrl);
+      const url = await uploadToImgur(photos[idx].file);
+      publicUrls.push(url);
     }
 
     showProgress(70, 'Photos hébergées ✓ — envoi à Buffer...');
 
-    // 2. Post to Buffer for each selected channel
+    // Send to Buffer for each channel
     const activeChannels = [];
-    if (channels.ig) activeChannels.push(BUFFER_IG_CHANNEL);
-    if (channels.fb) activeChannels.push(BUFFER_FB_CHANNEL);
-    if (channels.tt) activeChannels.push(BUFFER_TT_CHANNEL);
+    if (channels.ig) activeChannels.push(BUFFER_IG);
+    if (channels.fb) activeChannels.push(BUFFER_FB);
+    if (channels.tt) activeChannels.push(BUFFER_TT);
 
-    const assets = publicUrls.map(url => ({ image: { url } }));
-
-    for (let ci = 0; ci < activeChannels.length; ci++) {
+    for (let ci=0; ci<activeChannels.length; ci++) {
       const channelId = activeChannels[ci];
-      showProgress(70 + Math.round((ci / activeChannels.length) * 28), `Publication réseau ${ci+1}/${activeChannels.length}...`);
+      showProgress(70+Math.round((ci/activeChannels.length)*28), `Publication ${ci+1}/${activeChannels.length}...`);
 
-      const mutation = `
-        mutation {
-          createPost(input: {
-            text: ${JSON.stringify(caption)}
-            channelId: "${channelId}"
-            schedulingType: automatic
-            mode: now
-            assets: ${JSON.stringify(assets).replace(/"([^"]+)":/g, '$1:')}
-          }) {
-            ... on PostActionSuccess { post { id } }
-            ... on MutationError { message }
-          }
-        }
-      `;
+      const assetsGql = publicUrls.map(url => `{image:{url:${JSON.stringify(url)}}}`).join(',');
+      const mutation = `mutation{createPost(input:{text:${JSON.stringify(caption)},channelId:"${channelId}",schedulingType:automatic,mode:now,assets:[${assetsGql}]}){...on PostActionSuccess{post{id}}...on MutationError{message}}}`;
 
       const bufResp = await fetch('https://api.buffer.com', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${bufferKey}`
-        },
-        body: JSON.stringify({ query: mutation })
+        headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${bufferKey}` },
+        body: JSON.stringify({query: mutation})
       });
       const bufData = await bufResp.json();
       if (bufData.errors) throw new Error(bufData.errors[0].message);
@@ -815,60 +441,50 @@ async function startPublish() {
       if (result?.message) throw new Error(result.message);
     }
 
-    showProgress(100, 'Tout est publié !');
-    await sleep(800);
-
-    const nets = [channels.ig?'Instagram':'', channels.fb?'Facebook':'', channels.tt?'TikTok':''].filter(Boolean).join(' + ');
-    document.getElementById('success-detail').textContent =
-      `${selectedPhotos.length} photos · ${selectedCity} · ${nets}`;
+    showProgress(100, 'Publié !');
+    await sleep(600);
+    const nets = [channels.ig?'Instagram':'',channels.fb?'Facebook':'',channels.tt?'TikTok':''].filter(Boolean).join(' + ');
+    document.getElementById('success-detail').textContent = `${selectedPhotos.length} photos · ${selectedCity} · ${nets}`;
     goStep(4);
 
-  } catch (err) {
-    showError('Erreur : ' + err.message);
+  } catch(err) {
+    showError('Erreur : '+err.message);
     btn.disabled = false;
   }
 }
 
 function showProgress(pct, msg) {
   document.getElementById('progress-bar').style.display = 'block';
-  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-fill').style.width = pct+'%';
   document.getElementById('status-msg').textContent = msg;
   document.getElementById('error-msg').style.display = 'none';
 }
-
 function showError(msg) {
-  const el = document.getElementById('error-msg');
-  el.textContent = msg;
-  el.style.display = 'block';
+  document.getElementById('error-msg').textContent = msg;
+  document.getElementById('error-msg').style.display = 'block';
   document.getElementById('status-msg').textContent = '';
   document.getElementById('progress-bar').style.display = 'none';
 }
-
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
 
 function reset() {
-  photos = []; selectedPhotos = []; selectedCity = '';
-  document.getElementById('photo-grid').innerHTML = '';
-  document.getElementById('grid-label').style.display = 'none';
-  document.getElementById('preview-thumbs').innerHTML = '';
-  document.getElementById('custom-city').value = '';
-  document.getElementById('file-input').value = '';
-  goStep(1);
-  initDates();
+  photos=[]; selectedPhotos=[]; selectedCity='';
+  document.getElementById('photo-grid').innerHTML='';
+  document.getElementById('grid-label').style.display='none';
+  document.getElementById('preview-thumbs').innerHTML='';
+  document.getElementById('custom-city').value='';
+  document.getElementById('file-input').value='';
+  goStep(1); initDates();
 }
 
-// ─── BOOT ─────────────────────────────────────────────────────
 initDates();
-
-// Show settings prompt if keys missing
-if (!localStorage.getItem('buffer_key') || !localStorage.getItem('dropbox_token')) {
-  setTimeout(() => {
-    document.getElementById('status-msg').textContent = '';
+if (!localStorage.getItem('buffer_key')) {
+  setTimeout(()=>{
     const hint = document.createElement('div');
-    hint.style.cssText = 'background:rgba(200,240,77,0.08);border:1px solid rgba(200,240,77,0.2);border-radius:10px;padding:12px 14px;font-size:13px;color:#888;margin-top:16px;font-family:"DM Mono",monospace;';
-    hint.innerHTML = '⚙ Première utilisation : ouvre les réglages pour entrer tes clés Buffer et Dropbox.';
+    hint.className='hint-box';
+    hint.innerHTML='⚙ Première utilisation : ouvre les réglages pour entrer ta clé Buffer.';
     document.getElementById('step1').appendChild(hint);
-  }, 100);
+  },100);
 }
 </script>
 </body>
