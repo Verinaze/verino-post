@@ -379,10 +379,32 @@ function updateKeyStatus() {
   sb.textContent = buf ? '✓ Clé enregistrée' : '✗ Clé manquante';
 }
 
+// Convert any image (incl. HEIF) to JPEG via canvas
+async function toJpegBlob(file, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      // Cap at 1920px wide for speed
+      const maxW = 1920;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width  = Math.round(img.width  * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Conversion JPEG échouée')), 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Impossible de lire la photo')); };
+    img.src = url;
+  });
+}
+
 // Upload image to Imgur (anonymous, no account needed)
 async function uploadToImgur(file) {
+  const jpeg = await toJpegBlob(file);
   const formData = new FormData();
-  formData.append('image', file);
+  formData.append('image', jpeg, 'photo.jpg');
   const resp = await fetch('https://api.imgur.com/3/image', {
     method: 'POST',
     headers: { 'Authorization': `Client-ID ${IMGUR_CLIENT_ID}` },
