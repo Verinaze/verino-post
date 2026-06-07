@@ -449,13 +449,26 @@ async function startPublish() {
       const channelId = activeChannels[ci];
       showProgress(70+Math.round((ci/activeChannels.length)*28), `Publication ${ci+1}/${activeChannels.length}...`);
 
-      const assetsGql = publicUrls.map(url => `{image:{url:${JSON.stringify(url)}}}`).join(',');
-      const mutation = `mutation{createPost(input:{text:${JSON.stringify(caption)},channelId:"${channelId}",schedulingType:automatic,mode:now,assets:[${assetsGql}]}){...on PostActionSuccess{post{id}}...on MutationError{message}}}`;
+      const mutation = `mutation CreatePost($input: CreatePostInput!) {
+        createPost(input: $input) {
+          ... on PostActionSuccess { post { id } }
+          ... on MutationError { message }
+        }
+      }`;
+      const variables = {
+        input: {
+          text: caption,
+          channelId: channelId,
+          schedulingType: "automatic",
+          mode: "now",
+          assets: publicUrls.map(url => ({ image: { url } }))
+        }
+      };
 
-      const bufResp = await fetch('https://api.buffer.com', {
-        method: 'POST',
-        headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${bufferKey}` },
-        body: JSON.stringify({query: mutation})
+      const bufResp = await fetch("https://api.buffer.com", {
+        method: "POST",
+        headers: { "Content-Type":"application/json", "Authorization":`Bearer ${bufferKey}` },
+        body: JSON.stringify({query: mutation, variables})
       });
       const bufData = await bufResp.json();
       if (bufData.errors) throw new Error(bufData.errors[0].message);
